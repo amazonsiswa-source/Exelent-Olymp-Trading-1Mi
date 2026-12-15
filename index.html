@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<link rel="manifest" href="manifest.webmanifest">
+<title>EXELENT Olymp 1-Minute Signal</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#121a2a;--line:#27334a;--muted:#94a3b8;--green:#20d49a;--red:#ff5572;--yellow:#f4c542}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#080d18,#101a2b);color:#eef4ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:680px;margin:auto;padding:18px 14px 36px}
+header{display:flex;align-items:center;gap:12px;padding:12px 4px 20px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#13d6a0,#1875e8);display:grid;place-items:center;font-weight:900;color:#07111d;font-size:21px}
+h1{font-size:18px;margin:0;letter-spacing:1px}header small{color:#65e8c2;letter-spacing:3px}
+.card{background:rgba(18,26,42,.96);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 30px #0003}
+.warning{border-color:#8a6b24;background:#2b2412;color:#ffe7a3;font-size:13px;line-height:1.5}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
+input,select,button,textarea{font:inherit}
+input,select,textarea{width:100%;background:#0a1220;color:#fff;border:1px solid #34445f;border-radius:12px;padding:12px}
+button{border:0;border-radius:13px;padding:13px 16px;font-weight:800;cursor:pointer}
+.primary{background:#18bd8c;color:#03140f;width:100%;margin-top:12px}
+.secondary{background:#25334b;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.signal{font-size:32px;font-weight:900;text-align:center;padding:18px;border-radius:16px;margin:12px 0;background:#3a3214;color:var(--yellow)}
+.signal.buy{background:#0b3a30;color:var(--green)}.signal.sell{background:#421b2a;color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{background:#0b1321;border:1px solid #26344a;border-radius:14px;padding:12px}
+.metric b{display:block;font-size:20px;margin-top:4px}.muted{color:var(--muted);font-size:12px}
+.confirm{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #26344a;font-size:14px}
+.good{color:var(--green);font-weight:800}.bad{color:var(--red);font-weight:800}.neutral{color:var(--yellow);font-weight:800}
+details summary{cursor:pointer;font-weight:800}
+footer{color:var(--muted);font-size:12px;line-height:1.5;padding:8px}
+@media(max-width:380px){main{padding:12px 10px}.row{grid-template-columns:1fr}.signal{font-size:27px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">E</div><div><h1>EXELENT OLYMP SIGNAL</h1><small>1-MINUTE • FIVE CONFIRMATIONS</small></div></header>
+<div class="card warning"><b>Important data limitation</b><br>Olymp Trade OTC prices are not connected to this app. This version calculates signals only from candle data that you import. It does not provide live OTC quotes and does not place trades.</div>
+<section class="card">
+<h2 style="margin:0 0 8px">Signal dashboard</h2>
+<div class="row">
+<div><label>Market / Pair</label><input id="pair" value="EUR/USD OTC" maxlength="30"></div>
+<div><label>Timeframe</label><select id="tf"><option>1 Minute</option></select></div>
+</div>
+<div class="signal" id="signal">WAIT — NO DATA</div>
+<div class="metrics">
+<div class="metric"><span class="muted">BUY confirmations</span><b id="bull">0 / 5</b></div>
+<div class="metric"><span class="muted">SELL confirmations</span><b id="bear">0 / 5</b></div>
+</div>
+<label>Import candle CSV</label>
+<input id="csv" type="file" accept=".csv,text/csv">
+<p class="muted">CSV columns required: open, high, low, close, volume. Use at least 60 completed candles, oldest first. The current unfinished candle should not be included.</p>
+<button class="primary" id="analyze">ANALYZE CANDLES</button>
+</section>
+<section class="card">
+<h3 style="margin-top:0">Five confirmations</h3>
+<div id="checks"><div class="muted">Import a candle CSV to calculate the indicators.</div></div>
+</section>
+<section class="card">
+<h3 style="margin-top:0">Trade levels</h3>
+<div class="metrics">
+<div class="metric"><span class="muted">Reference entry</span><b id="entry">—</b></div>
+<div class="metric"><span class="muted">Stop loss</span><b id="sl">—</b></div>
+<div class="metric"><span class="muted">Target 1 (1R)</span><b id="tp1">—</b></div>
+<div class="metric"><span class="muted">Target 2 (2R)</span><b id="tp2">—</b></div>
+<div class="metric"><span class="muted">Target 3 (3R)</span><b id="tp3">—</b></div>
+<div class="metric"><span class="muted">ATR (14)</span><b id="atr">—</b></div>
+</div>
+<p class="muted">Levels are estimates based on imported candles. They are references, not instructions to trade.</p>
+</section>
+<section class="card">
+<details><summary>CSV format example</summary>
+<p class="muted">Save a CSV with this header and one row per completed candle:</p>
+<code style="font-size:12px;word-break:break-all">open,high,low,close,volume<br>1.0800,1.0810,1.0790,1.0805,120<br>1.0805,1.0820,1.0800,1.0815,145</code>
+</details>
+</section>
+<footer>Signal-only educational tool. Five confirmations are EMA 9/21, RSI 14, MACD, Stochastic %K/%D, and ADX/DMI. No indicator guarantees a profitable result. Verify every value independently before making a financial decision.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);let candles=[];
+function ema(vals,p){let k=2/(p+1),out=[],v=vals[0];for(let i=0;i<vals.length;i++){v=i===0?vals[i]:vals[i]*k+v*(1-k);out.push(v)}return out}
+function rsi(vals,p=14){let gains=0,loss=0;for(let i=1;i<=p;i++){let d=vals[i]-vals[i-1];gains+=Math.max(d,0);loss+=Math.max(-d,0)}let rs=loss===0?100:gains/loss*1;let out=Array(vals.length).fill(50);out[p]=100-100/(1+rs);for(let i=p+1;i<vals.length;i++){let d=vals[i]-vals[i-1];gains=(gains*(p-1)+Math.max(d,0))/p;loss=(loss*(p-1)+Math.max(-d,0))/p;rs=loss===0?100:gains/loss;out[i]=100-100/(1+rs)}return out}
+function sma(a,p,i){let s=0;for(let j=i-p+1;j<=i;j++)s+=a[j];return s/p}
+function calc(){
+ const n=candles.length;if(n<60){alert("Please import at least 60 completed candles.");return}
+ const c=candles.map(x=>x.close),h=candles.map(x=>x.high),l=candles.map(x=>x.low),v=candles.map(x=>x.volume),i=n-1;
+ const e9=ema(c,9),e21=ema(c,21),rs=rsi(c),mac=ema(c,12).map((x,j)=>x-ema(c,26)[j]),sig=ema(mac,9);
+ const tr=candles.map((x,j)=>j===0?x.high-x.low:Math.max(x.high-x.low,Math.abs(x.high-c[j-1]),Math.abs(x.low-c[j-1])));
+ const atr=tr.slice(-14).reduce((a,b)=>a+b,0)/14;
+ const up=[],dn=[];for(let j=1;j<n;j++){up.push(h[j]-h[j-1]);dn.push(l[j-1]-l[j])}
+ let pDM=0,mDM=0;for(let j=Math.max(0,up.length-13);j<up.length;j++){pDM+=up[j]>dn[j]&&up[j]>0?up[j]:0;mDM+=dn[j]>up[j]&&dn[j]>0?dn[j]:0}
+ const adxProxy=100*Math.abs(pDM-mDM)/(pDM+mDM||1);
+ const kVals=[];for(let j=n-14;j<n;j++){let hh=Math.max(...h.slice(j-13,j+1)),ll=Math.min(...l.slice(j-13,j+1));kVals.push((c[j]-ll)/(hh-ll||1)*100)}
+ const k=kVals.at(-1),d=kVals.slice(-3).reduce((a,b)=>a+b,0)/Math.min(3,kVals.length);
+ const volAvg=v.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
+ const tests=[
+  ["EMA 9 / EMA 21",e9[i]>e21[i],e9[i]<e21[i],`EMA9 ${e9[i].toFixed(6)} · EMA21 ${e21[i].toFixed(6)}`],
+  ["RSI 14",rs[i]>55,rs[i]<45,`RSI ${rs[i].toFixed(1)} (bull >55 / bear <45)`],
+  ["MACD 12/26/9",mac[i]>sig[i],mac[i]<sig[i],`MACD ${mac[i].toFixed(6)} · Signal ${sig[i].toFixed(6)}`],
+  ["Stochastic 14/3",k>d&&k<80,k<d&&k>20,`%K ${k.toFixed(1)} · %D ${d.toFixed(1)}`],
+  ["ADX / DMI",adxProxy>20&&pDM>mDM,adxProxy>20&&mDM>pDM,`Directional strength proxy ${adxProxy.toFixed(1)} · +DM ${pDM.toFixed(3)} · -DM ${mDM.toFixed(3)}`]
+ ];
+ const bull=tests.filter(t=>t[1]).length,bear=tests.filter(t=>t[2]).length;
+ const sigText=bull===5?"BUY":bear===5?"SELL":"WAIT";
+ $("signal").textContent=sigText+(sigText==="WAIT"?" — NO TRADE":" SIGNAL");
+ $("signal").className="signal "+(sigText==="BUY"?"buy":sigText==="SELL"?"sell":"");
+ $("bull").textContent=bull+" / 5";$("bear").textContent=bear+" / 5";
+ $("checks").innerHTML=tests.map(t=>`<div class="confirm"><div><b>${t[0]}</b><br><span class="muted">${t[3]}</span></div><span class="${t[1]?"good":t[2]?"bad":"neutral"}">${t[1]?"BULLISH":t[2]?"BEARISH":"NEUTRAL"}</span></div>`).join("");
+ const entry=c[i],risk=atr*1.5,dir=sigText==="SELL"?-1:1;
+ $("entry").textContent=entry.toFixed(6);$("atr").textContent=atr.toFixed(6);
+ $("sl").textContent=(entry-dir*risk).toFixed(6);
+ $("tp1").textContent=(entry+dir*risk).toFixed(6);$("tp2").textContent=(entry+dir*risk*2).toFixed(6);$("tp3").textContent=(entry+dir*risk*3).toFixed(6);
+}
+$("csv").addEventListener("change",async e=>{let f=e.target.files[0];if(!f)return;let lines=(await f.text()).trim().split(/\r?\n/);let heads=lines.shift().split(",").map(x=>x.trim().toLowerCase());let ix=k=>heads.indexOf(k);if(["open","high","low","close","volume"].some(k=>ix(k)<0)){alert("CSV header must contain open,high,low,close,volume");return}try{candles=lines.map(line=>{let a=line.split(",").map(Number);return {open:a[ix("open")],high:a[ix("high")],low:a[ix("low")],close:a[ix("close")],volume:a[ix("volume")]}}).filter(x=>Object.values(x).every(Number.isFinite));alert(candles.length+" candles loaded. Tap ANALYZE CANDLES.");}catch(err){alert("Could not read CSV file.")}});
+$("analyze").onclick=calc;
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
